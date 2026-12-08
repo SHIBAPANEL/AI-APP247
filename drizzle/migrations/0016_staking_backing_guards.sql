@@ -1,0 +1,13 @@
+CREATE OR REPLACE FUNCTION public.guard_staking_records() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN
+ IF TG_OP='UPDATE' AND (NEW.user_id IS DISTINCT FROM OLD.user_id OR NEW.amount IS DISTINCT FROM OLD.amount OR NEW.plan_slug IS DISTINCT FROM OLD.plan_slug OR NEW.mode IS DISTINCT FROM OLD.mode OR NEW.daily_rate_snapshot IS DISTINCT FROM OLD.daily_rate_snapshot OR NEW.monthly_fee_snapshot IS DISTINCT FROM OLD.monthly_fee_snapshot OR NEW.started_at IS DISTINCT FROM OLD.started_at OR NEW.matures_at IS DISTINCT FROM OLD.matures_at OR NEW.lock_days IS DISTINCT FROM OLD.lock_days) AND OLD.daily_rate_snapshot IS NOT NULL THEN RAISE EXCEPTION 'Activated position terms are immutable'; END IF;
+ IF TG_OP='DELETE' AND OLD.daily_rate_snapshot IS NOT NULL THEN RAISE EXCEPTION 'Activated positions must be retained'; END IF;
+ IF TG_OP='DELETE' THEN RETURN OLD; END IF; RETURN NEW;
+END; $$;
+REVOKE ALL ON FUNCTION public.guard_staking_records() FROM PUBLIC,anon,authenticated;
+DROP TRIGGER IF EXISTS staking_position_guard ON public.positions; CREATE TRIGGER staking_position_guard BEFORE UPDATE OR DELETE ON public.positions FOR EACH ROW EXECUTE FUNCTION public.guard_staking_records();
+CREATE OR REPLACE FUNCTION public.prevent_staking_ledger_changes() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN RAISE EXCEPTION 'Staking ledger records are immutable'; END; $$;
+REVOKE ALL ON FUNCTION public.prevent_staking_ledger_changes() FROM PUBLIC,anon,authenticated;
+DROP TRIGGER IF EXISTS reserve_immutable ON public.reward_reserve_entries; CREATE TRIGGER reserve_immutable BEFORE UPDATE OR DELETE ON public.reward_reserve_entries FOR EACH ROW EXECUTE FUNCTION public.prevent_staking_ledger_changes();
+DROP TRIGGER IF EXISTS cycle_immutable ON public.staking_reward_cycles; CREATE TRIGGER cycle_immutable BEFORE UPDATE OR DELETE ON public.staking_reward_cycles FOR EACH ROW EXECUTE FUNCTION public.prevent_staking_ledger_changes();
+DROP TRIGGER IF EXISTS subscription_immutable ON public.bot_subscription_periods; CREATE TRIGGER subscription_immutable BEFORE UPDATE OR DELETE ON public.bot_subscription_periods FOR EACH ROW EXECUTE FUNCTION public.prevent_staking_ledger_changes();
+REVOKE INSERT,UPDATE,DELETE ON public.staking_terms,public.reward_reserve_entries,public.bot_trial_claims,public.bot_subscription_periods,public.staking_reward_cycles FROM anon,authenticated;

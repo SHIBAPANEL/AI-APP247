@@ -1,0 +1,230 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1792804613745,
+      "tag": "0000_member_platform",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792814536067,
+      "tag": "0001_teams_and_username",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792819094713,
+      "tag": "0002_alpha_recognition_admin",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793159687986,
+      "tag": "0003_admin_workspace",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793165270269,
+      "tag": "0004_alpha_downlines_commissions",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793165459285,
+      "tag": "0005_leadership_safeguards",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793195740887,
+      "tag": "0006_multigeneration_first_deposit",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794019692821,
+      "tag": "0007_referral_signup_kyc",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1794023792798,
+      "tag": "0008_manual_deposits",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794024095002,
+      "tag": "0009_manual_deposit_safeguards",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794027228472,
+      "tag": "0010_admin_setup_exemption",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1794027581661,
+      "tag": "0011_admin_identity_review",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1794028747815,
+      "tag": "0012_deposit_proof_first_admin_funding",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1794033590592,
+      "tag": "0013_earnings_only_withdrawals",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1794034579299,
+      "tag": "0014_staking_ledger_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1794034612827,
+      "tag": "0015_staking_activation_cycles",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1794034747852,
+      "tag": "0016_staking_backing_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1794054154556,
+      "tag": "0017_admin_save_catalog",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1794057056844,
+      "tag": "0018_minimum_member_deposit",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1794059145764,
+      "tag": "0019_extend_bot_subscription",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795190400000,
+      "tag": "0021_kyc_front_id_and_selfie",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1795190400001,
+      "tag": "0022_member_contact_details",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1795305600000,
+      "tag": "0024_email_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1795392000000,
+      "tag": "0027_universal_referrals_tiered_deposit_rewards",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1795478400000,
+      "tag": "0028_nano_alpha_team_applications",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795478400001,
+      "tag": "0029_whitepaper_referral_alignment",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1795478400002,
+      "tag": "0030_leadership_workspace_full_tree",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1795478400003,
+      "tag": "0031_admin_reviewed_alpha_awards",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1795478400004,
+      "tag": "0032_review_alpha_programme_awards",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1795478400005,
+      "tag": "0033_qualified_recruit_badges",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1795478400006,
+      "tag": "0034_alpha_cumulative_loyalty_tracking",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1795478400007,
+      "tag": "0035_alpha_loyalty_award_claims",
+      "breakpoints": true
+    }
+  ]
+}

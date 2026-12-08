@@ -1,0 +1,77 @@
+# BITKERN AI roadmap
+- [x] Default to Swedish while preserving explicit language choices; translate table headings, filters, statuses, field hints and sidebar text. Seven language/boundary tests passed; fresh login and isolated mobile menu/table/field checks passed with unchanged user data and persistent English selection. Real signed-in screens remain subject to the existing account verification blocker.
+- [x] Add a shared header-controlled mobile sidebar for member/admin shells; logo left, notifications and menu right, with theme, language, profile and all pages in the drawer. Isolated 320/390px menu interaction checks and language tests passed; signed-in full shells remain unverified under the existing account blocker.
+- [x] Refine the member dashboard with four fintech balance cards, USD display and consistent leader-joining wording; 52 tests passed and isolated mobile/desktop cards verified in both themes, preserving USDT transfers and financial rules.
+- [ ] Verify the refreshed dashboard with real signed-in records — requesting user has no preview account; independent hosting authentication unavailable.
+- [x] Add English, German and Swedish local translations and shared header language menus; switching, navigation, reload persistence and mobile sizing verified with no browser errors; five selection/boundary tests passed.
+- [ ] Verify translated member/admin screens with authenticated records — requesting user has no preview account; independent deployment authentication unavailable.
+- [x] Add a centered Bitkern-icon loader for route loading and suspended page data; delayed FAQ navigation showed the logo then loaded without browser errors, preview build clean. Reported intermittent error was not reproduced; real error handling remains intact.
+- [x] Show per-stake accumulated uncredited earnings on dashboard and My stakes cards; 17 accumulation/balance tests passed, preview build clean. Real signed-in stake display remains covered by the verification blocker below.
+- [x] Correct both stake-card countdowns to the stored earning subscription end, not principal maturity; 16 tests and isolated desktop/mobile ticking-timer checks passed.
+- [x] Add four recent dashboard stakes, live principal-maturity countdowns on both stake surfaces, and My stakes naming; 30 regression tests passed, isolated desktop/mobile cards and ticking timers verified.
+- [ ] Verify recent stakes and maturity timers with real signed-in records — requesting user has no preview account; independent destination authentication unavailable.
+- [x] Show daily projected earnings on stakes without changing weekly/30-day credits or withdrawable balances; 26 progress/staking/balance tests passed.
+- [ ] Verify daily progress on real signed-in stakes — no requesting-user preview account; Vercel destination authentication unavailable.
+- [x] Add the below-20-USDT dashboard stake warning and enforce a 30-USDT member deposit minimum; 41 regression tests passed, managed migration applied.
+- [ ] Apply 0018_minimum_member_deposit and redeploy Vercel — owner-controlled destination; signed-in check unavailable because requester has no preview account.
+- [x] Replace successful bot selection with an illustrated activation confirmation, reward breakdown and Dashboard/My stakes links; 15 activation/reward tests passed
+- [ ] Verify activation confirmation on desktop/mobile with a real signed-in stake — requesting-user preview account unavailable; isolated browser preview could not render reliably
+- [x] Replace downline rows with connected member-node trees; isolated desktop/mobile rendering and expand/collapse checks passed (real signed-in hierarchy remains unverified)
+- [x] Check referral bonus safeguards and add Alpha recorded referral rewards plus shared available earnings linked to the existing withdrawal process
+- [x] Confirm wallet-only subscription deductions and label paid activation/continuation as Bot subscription debits in Wallet Transaction History
+- [x] Correct Omnichain Multi daily ROI to 2% in shared display/calculator policy
+- [x] Build staking, verified company reserve, once-only trial claims, explicit paid continuation, weekly/30-day funded earnings and hourly managed processing
+- [ ] Apply 0014–0016 after 0013, approve staking bot terms, record real company reserve funding, configure hourly destination processing and redeploy Vercel — owner-controlled destination
+- [ ] Verify signed-in staking activation, subscription coverage, funded due-cycle and withdrawal readback — no requesting-user preview account; independent destination authentication unavailable
+- [x] Earnings-only withdrawal requests, manual admin review/completion, and separate dashboard wallet/withdrawal cards; 45 regression tests passed
+- [ ] Apply 0013_earnings_only_withdrawals after 0012 and redeploy Vercel — owner-controlled destination
+- [ ] Verify signed-in earnings withdrawal, admin decision and payout readback — requester has no preview account; Vercel authentication is external/unmanaged
+- [x] Dedicated admin KYC and account activation review, deposits, stakes/cycles, rewards and recognition pages; improved dashboard and 13-page desktop/mobile navigation (62 regression tests, isolated visual checks)
+- [ ] Verify new admin review flows against authenticated records — requesting-user preview account unavailable; independent deployment requires owner migration/redeploy
+- [ ] Apply 0011_admin_identity_review after 0010 and redeploy Vercel — owner-controlled destination
+- [ ] Activate external validator/provider integrations and automatic transfers — no verified external provider or transfer integration supplied; internal staking and reserve-backed credits are implemented
+- [x] Exempt stored admin roles from team, KYC and setup reminders; retain member and financial safeguards
+- [ ] Apply 0010_admin_setup_exemption on the independent backend and redeploy — owner-controlled destination
+- [ ] Resolve deployed KYC upload failure — confirmed missing kyc-documents bucket on independent backend; owner must create private storage, then authenticated submission needs verification
+- [x] Build manual USDT deposits with protected receiving wallets, private proof uploads and admin approval/rejection; 47 regression tests pass and managed setup applied
+- [ ] Verify authenticated deposit submission, admin approval and balance readback end to end — no requesting-user preview account; rollback database test writes denied
+- [ ] Apply 0008_manual_deposits, 0009_manual_deposit_safeguards, 0008_deposit_wallets and private deposit-proofs storage to the independent backend, then redeploy — owner-controlled destination
+- [x] Give KYC its own verification page and make incomplete-account reminders appear reliably (17 tests and isolated desktop/mobile visual checks passed; signed-in submission remains blocked above)
+- [x] Automatic Alpha referral-link signup placement, teamless account setup popup, and private KYC submission/review
+- [ ] Verify referral signup and document submission end to end in a signed-in account — requester has no preview account/session; external hosting is unmanaged
+- [ ] Apply migration 0007 and create private kyc-documents storage on the independent backend, then redeploy — owner-controlled destination
+- [x] Add supplied management portraits and company history timeline beneath the About team section
+- [x] Add new-signup subscription trial policy and bot offer display: Nexus 30 days, other bots 14 days, once per account, original principal locks unchanged
+- [ ] Activate durable trial claims and paid continuation — blocked by inactive verified funding and subscription operations
+- [x] Revised console operations: multi-generation Alpha hierarchy, 10% first-deposit direct bonus, no Nano referral bonus, reviewed awards and progress-only lineage/milestone/loyalty targets
+- [ ] Apply deployment/migrations/0006_multigeneration_first_deposit.sql after 0004–0005 on the independent backend and redeploy Vercel — owner-controlled destination
+- [ ] Define lineage payout depth/events/stacking, milestone scope/repetition, loyalty engagement, retention formula and free-credit value before automated awards
+- [ ] Apply deployment/migrations/0004_alpha_downlines_commissions.sql and 0005_leadership_safeguards.sql to the independent backend, then redeploy Vercel — owner-controlled destination
+- [ ] Verify signed-in admin placement, Alpha/Nano readback and transactional commission tests — no requester preview account/session; sandbox database writes are denied
+- [x] Full admin workspace at /admin: own shell, overview trends (daily→yearly), member management (edit, roles, suspend/ban, manual credit/debit, view-as), finance queues, bot create/edit, airdrops, activity log
+- [ ] Apply deployment/migrations/0003_admin_workspace.sql to your own backend and redeploy Vercel — member status, balance adjustments and admin RPCs
+- [x] Prepare opt-in ten-account independent-hosting test setup with Alpha/Nano tiers and Shibapanel leading the test group, without financial records
+- [ ] Run setup:test-members on the independent destination and verify its leaderboard — requires the owner's rotated destination admin key and existing confirmed Shibapanel account
+- [x] Repair /leaderboard address and contain missing-service errors within the leaderboard instead of crashing the console
+- [x] Illustrated sidebar earned-badge card and shared Welcome badge for all console users
+- [ ] Investment/time achievement automation — awaiting owner-defined qualifying amounts and durations
+- [x] Alpha-only team building and admin-reviewed Alpha nominations
+- [x] Illustrated badges and real-activity leaderboard
+- [x] Expand admin editing for member details, badges, airdrops, site settings and bot presentation without activating financial operations
+- [x] Document-based Nano Console graphics, animated four-bot library and amount/mode review; real transactions remain off
+- [x] Prepare independent Vercel hosting and own-backend setup (deployment guide and safety checks)
+- [x] Configure supplied public destination settings for the independent production build (no private key saved)
+- [x] Confirm the deployable build carries only your own backend settings (build hides the preview `.env`, then audits its output)
+- [ ] Redeploy on Vercel with the corrected build and verify sign-up, sign-in and recovery against your own database — needs the rotated private key in Vercel and email settings configured
+- [x] Stage 1: public website
+- [x] Stage 2: accounts, roles, member console (sign-up, sign-in, password reset, protected pages)
+- [x] Stage 3: staking positions and deposit/withdrawal records (screens built; money movement stays off)
+- [x] Stage 4: referrals, team tree, commissions, badges
+- [x] Stage 5: admin centre, identity checks, airdrops, reports
+- [x] Usernames at signup and team membership (member applies to a leader, or leader invites by username and the member accepts); deposits and staking stay gated until a member is in a team
+- [ ] Plan rates and network configuration need approval before staking opens
+- [ ] Team joining needs two confirmed accounts to be exercised end to end
+- [ ] Run deployment/migrations/0001_teams_and_username.sql on your own backend, then redeploy on Vercel
+- [ ] A real operations admin still needs to be appointed
+
+- [ ] Apply deployment/migrations/0002_alpha_recognition_admin.sql to your own backend and redeploy Vercel — external database access is not connected here

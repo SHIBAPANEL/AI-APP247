@@ -1,0 +1,54 @@
+-- Run against a development database only. Uses existing development profiles;
+-- all changes are rolled back. No real transfer or stored proof is fabricated.
+BEGIN;
+DO $$
+DECLARE ids uuid[]; admin_id uuid; alpha_id uuid; nano_id uuid; deposit_id uuid; v integer; caught boolean;
+BEGIN
+ SELECT array_agg(id) INTO ids FROM (SELECT id FROM public.profiles ORDER BY created_at LIMIT 3) q;
+ IF coalesce(array_length(ids,1),0)<3 THEN RAISE EXCEPTION 'Three development profiles required'; END IF;
+ admin_id:=ids[1]; alpha_id:=ids[2]; nano_id:=ids[3];
+ PERFORM set_config('bitkern.allow_referral','on',true);
+ UPDATE public.profiles SET referred_by=NULL WHERE id=ANY(ids) OR referred_by=ANY(ids);
+ PERFORM set_config('bitkern.allow_referral','',true);
+ DELETE FROM public.user_roles WHERE user_id=ANY(ids);
+ INSERT INTO public.user_roles(user_id,role) VALUES(admin_id,'admin'),(alpha_id,'alpha'),(nano_id,'nano');
+ UPDATE public.profiles SET status='active' WHERE id=ANY(ids);
+ DELETE FROM public.kyc_submissions WHERE user_id=admin_id;
+ IF NOT public.deposit_member_eligible(admin_id) THEN RAISE EXCEPTION 'Admin without team or KYC blocked'; END IF;
+ UPDATE public.profiles SET status='suspended' WHERE id=admin_id;
+ IF public.deposit_member_eligible(admin_id) THEN RAISE EXCEPTION 'Suspended admin allowed'; END IF;
+ UPDATE public.profiles SET status='active' WHERE id=admin_id;
+ INSERT INTO public.kyc_submissions(user_id,status) VALUES(nano_id,'approved') ON CONFLICT(user_id) DO UPDATE SET status='approved';
+ PERFORM set_config('request.jwt.claim.sub',nano_id::text,true);
+ IF public.deposit_member_eligible(nano_id) THEN RAISE EXCEPTION 'Teamless member allowed'; END IF;
+ PERFORM set_config('bitkern.allow_referral','on',true);
+ UPDATE public.profiles SET referred_by=alpha_id WHERE id=nano_id;
+ PERFORM set_config('bitkern.allow_referral','',true);
+ IF NOT public.deposit_member_eligible(nano_id) THEN RAISE EXCEPTION 'Qualified member blocked'; END IF;
+ SELECT version INTO v FROM public.deposit_wallets WHERE network='BEP20';
+ caught:=false;
+ BEGIN PERFORM public.admin_save_deposit_wallet('BEP20','0x1111111111111111111111111111111111111111',true,'attempt',v); EXCEPTION WHEN OTHERS THEN caught:=true; END;
+ IF NOT caught THEN RAISE EXCEPTION 'Member changed receiving wallet'; END IF;
+ deposit_id:=public.create_manual_deposit('BEP20',25,v);
+ IF (SELECT user_id FROM public.deposits WHERE id=deposit_id) IS DISTINCT FROM nano_id THEN RAISE EXCEPTION 'Deposit owner mismatch'; END IF;
+ IF (SELECT receiving_address FROM public.deposits WHERE id=deposit_id) IS DISTINCT FROM '0x22eAF6FDb5f4057cAe03df0c8f2053Da734428AE' THEN RAISE EXCEPTION 'Destination substituted'; END IF;
+ IF public.submit_manual_deposit(deposit_id,'0x'||repeat('a',64),admin_id::text||'/'||deposit_id::text||'/00000000-0000-0000-0000-000000000000.pdf')<>'invalid_proof' THEN RAISE EXCEPTION 'Foreign proof allowed'; END IF;
+ caught:=false;
+ BEGIN PERFORM public.admin_review_deposit(deposit_id,true,'Verified'); EXCEPTION WHEN OTHERS THEN caught:=true; END;
+ IF NOT caught THEN RAISE EXCEPTION 'Member approved deposit'; END IF;
+ IF has_table_privilege('authenticated','public.deposits','INSERT') OR has_table_privilege('authenticated','public.deposits','UPDATE') OR has_table_privilege('authenticated','public.deposit_wallets','UPDATE') THEN RAISE EXCEPTION 'Direct writes allowed'; END IF;
+ -- Simulate submission state within rollback solely to test review guards;
+ -- missing evidence must never pass approval.
+ UPDATE public.deposits SET status='pending' WHERE id=deposit_id;
+ PERFORM set_config('request.jwt.claim.sub',admin_id::text,true);
+ IF public.admin_review_deposit(deposit_id,true,'')<>'reason_required' THEN RAISE EXCEPTION 'Reasonless review allowed'; END IF;
+ IF public.admin_review_deposit(deposit_id,true,'Verified')<>'invalid_proof' THEN RAISE EXCEPTION 'Approval without proof allowed'; END IF;
+ IF public.admin_review_deposit(deposit_id,false,'Receipt missing')<>'rejected' THEN RAISE EXCEPTION 'Rejection failed'; END IF;
+ IF public.admin_review_deposit(deposit_id,false,'Second decision')<>'already_reviewed' THEN RAISE EXCEPTION 'Repeat review allowed'; END IF;
+ IF EXISTS(SELECT 1 FROM public.deposit_commission_snapshots s JOIN public.deposits d ON d.id=s.deposit_id WHERE d.user_id=nano_id AND d.review_reason='Receipt missing') THEN RAISE EXCEPTION 'Rejected deposit captured commissions'; END IF;
+ IF (SELECT status FROM public.deposits WHERE id=deposit_id)<>'rejected' THEN RAISE EXCEPTION 'Wrong rejection status'; END IF;
+ IF (SELECT review_reason FROM public.deposits WHERE id=deposit_id)<>'Receipt missing' THEN RAISE EXCEPTION 'Review reason overwritten'; END IF;
+ IF public.deposit_proof_metadata_valid('{"size":"bad","mimetype":"application/pdf"}'::jsonb) THEN RAISE EXCEPTION 'Malformed proof accepted'; END IF;
+ RAISE NOTICE 'Manual deposit permission, ownership, destination, missing-proof and repeat-review checks passed';
+END $$;
+ROLLBACK;

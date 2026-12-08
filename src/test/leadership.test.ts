@@ -1,0 +1,23 @@
+import { describe, expect, it } from "vitest";
+import { canPlaceNano, canPlaceMember, descendants, firstDepositBonus, directDepositBonus, directReferralRate, lineageRate, milestoneTargets, loyaltyTargets, type LeadershipMember } from "@/lib/leadership";
+const nano: LeadershipMember = { id: "n", name: "Nano", username: "nano", role: "nano", leaderId: null, joinedAt: "", status: "active", rate: null, activeStaker: false };
+const alpha: LeadershipMember = { ...nano, id: "a", role: "alpha" };
+describe("Leadership rules", () => {
+  it("allows a Nano under an Alpha", () => expect(canPlaceNano(nano, alpha)).toBe(true));
+  it("allows a Nano under a Nano", () => expect(canPlaceNano(nano, { ...nano, id: "n2" })).toBe(true));
+  it("allows Alpha under Alpha", () => expect(canPlaceNano(alpha, { ...alpha, id: "b" })).toBe(true));
+  it("allows an Alpha under a Nano", () => expect(canPlaceNano(alpha, { ...nano, id: "n2" })).toBe(true));
+  it("rejects inactive leaders", () => expect(canPlaceNano(nano, { ...alpha, status: "suspended" })).toBe(false));
+  it("permits moving an assigned Nano", () => expect(canPlaceNano({ ...nano, leaderId: "old" }, alpha)).toBe(true));
+  it("awards 10% of an Alpha referral's first confirmed deposit only", () => expect(firstDepositBonus(200,true,"alpha")).toBe(20));
+  it("awards 5% of every Nano direct deposit", () => expect(directDepositBonus(200,"nano")).toBe(10));
+  it("uses fixed tier rates", () => expect([directReferralRate("nano"),directReferralRate("alpha")]).toEqual([5,10]));
+  it("keeps the first-deposit compatibility helper tiered", () => expect(firstDepositBonus(200,true,"nano")).toBe(10));
+  it("does not award repeat Alpha deposits", () => expect(firstDepositBonus(200,false,"alpha")).toBe(0));
+  it("keeps Nano's 5% reward on every confirmed deposit", () => expect([firstDepositBonus(200,true,"nano"), firstDepositBonus(200,false,"nano")]).toEqual([10,10]));
+  it("prevents ancestor placement under its child", () => { const child = { ...alpha,id:"b",leaderId:alpha.id }; expect(canPlaceMember([alpha,child],alpha,child)).toBe(false); });
+  it("walks multiple generations once", () => { const child={ ...alpha,id:"b",leaderId:alpha.id }; const leaf={ ...nano,leaderId:child.id }; expect(descendants([alpha,child,leaf],alpha.id).map(m=>m.id)).toEqual(["b","n"]); });
+  it.each([[1,1],[19,1],[20,2],[39,2],[40,3],[59,3],[60,4],[79,4],[80,5],[99,5],[100,6],[119,6],[120,7],[139,7],[140,8],[159,8],[160,9],[179,9],[180,10]])("maps %i stakers to %i percent", (count,rate)=>expect(lineageRate(count)).toBe(rate));
+  it("preserves document milestone awards",()=>expect(milestoneTargets).toEqual([{members:50,award:100},{members:100,award:250},{members:500,award:2000},{members:1000,award:5000}]));
+  it("preserves document loyalty targets",()=>expect(loyaltyTargets).toEqual([{days:90,award:1000},{days:180,award:3000},{days:365,award:10000}]));
+});

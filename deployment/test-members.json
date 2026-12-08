@@ -1,0 +1,12 @@
+[
+  { "email": "shibapanel@gmail.com", "username": "shibapanel", "name": "Shibapanel", "role": "alpha", "badges": 10, "existingOnly": true },
+  { "email": "amara.k9p2@example.com", "username": "test_amara_k9p2", "name": "Amara · Test", "role": "alpha", "badges": 9 },
+  { "email": "tunde.r4m8@example.com", "username": "test_tunde_r4m8", "name": "Tunde · Test", "role": "nano", "badges": 8 },
+  { "email": "zara.n7c3@example.com", "username": "test_zara_n7c3", "name": "Zara · Test", "role": "nano", "badges": 7 },
+  { "email": "kofi.b2v6@example.com", "username": "test_kofi_b2v6", "name": "Kofi · Test", "role": "alpha", "badges": 6 },
+  { "email": "nina.x5d9@example.com", "username": "test_nina_x5d9", "name": "Nina · Test", "role": "nano", "badges": 5 },
+  { "email": "emeka.h8s4@example.com", "username": "test_emeka_h8s4", "name": "Emeka · Test", "role": "nano", "badges": 4 },
+  { "email": "lina.q3w7@example.com", "username": "test_lina_q3w7", "name": "Lina · Test", "role": "alpha", "badges": 3 },
+  { "email": "dami.f6j2@example.com", "username": "test_dami_f6j2", "name": "Dami · Test", "role": "nano", "badges": 2 },
+  { "email": "sena.c4y8@example.com", "username": "test_sena_c4y8", "name": "Sena · Test", "role": "nano", "badges": 1 }
+]

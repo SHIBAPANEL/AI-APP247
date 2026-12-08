@@ -1,0 +1,24 @@
+import { z } from "zod";
+
+export const depositNetworks = ["BEP20", "ERC20", "TRC20", "SOL"] as const;
+export type DepositNetwork = typeof depositNetworks[number];
+export const networkLabels: Record<DepositNetwork, string> = { BEP20: "BNB Smart Chain", ERC20: "Ethereum", TRC20: "TRON", SOL: "Solana" };
+export type DepositWallet = { network: DepositNetwork; asset: string; address: string; enabled: boolean; instructions: string; version: number };
+export type ManualDeposit = { id: string; user_id: string; network: string; asset: string; amount: number; status: string; receiving_address: string | null; proof_ref: string | null; reference: string | null; review_reason: string | null; created_at: string; submitted_at: string | null; reviewed_at: string | null };
+export const validWalletAddress = (network: DepositNetwork, address: string) => network === "BEP20" || network === "ERC20" ? /^0x[0-9a-fA-F]{40}$/.test(address) : network === "TRC20" ? /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(address) : /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address);
+export const validTransaction = (network: string, tx: string) => network === "BEP20" || network === "ERC20" ? /^0x[0-9a-fA-F]{64}$/.test(tx) : network === "TRC20" ? /^[0-9a-fA-F]{64}$/.test(tx) : network === "SOL" && /^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(tx);
+export const minimumDepositAmount = 20;
+export const depositAmountSchema = z.number().finite().min(minimumDepositAmount, "Minimum deposit is 20 USDT.").max(1_000_000_000).refine(n => /^\d+(\.\d{1,8})?$/.test(String(n)), "Use no more than 8 decimal places.");
+export const createDepositSchema = z.object({ network: z.enum(depositNetworks), amount: depositAmountSchema, version: z.number().int().positive() }).strict();
+export const walletSettingsSchema = z.object({ network: z.enum(depositNetworks), address: z.string().trim().max(120), enabled: z.boolean(), instructions: z.string().trim().max(1000), version: z.number().int().nonnegative() }).strict().refine(v => validWalletAddress(v.network, v.address), "Check the receiving address for this network.");
+export const reviewDepositSchema = z.object({ id: z.string().uuid(), approve: z.boolean(), reason: z.string().trim().min(3).max(1000) }).strict();
+export const proofSubmissionSchema = z.object({ id: z.string().uuid(), network: z.enum(depositNetworks), amount: depositAmountSchema, version: z.number().int().positive(), reference: z.string().trim().min(1).max(100), proofRef: z.string().max(200).regex(/^[a-f0-9-]{36}\/[a-f0-9-]{36}\/[a-f0-9-]{36}\.(jpg|png|pdf)$/) }).strict();
+export const depositEligible = (status: string, leader: boolean, kyc: string, roles: readonly string[] = []) => status === "active" && (roles.includes("admin") || (leader && kyc === "approved"));
+export const proofFileError = (file: { size: number; type: string }) => !["image/jpeg", "image/png", "application/pdf"].includes(file.type) ? "Choose a JPG, PNG or PDF receipt." : file.size <= 0 || file.size > 10 * 1024 * 1024 ? "Your receipt must be no larger than 10 MB." : "";
+export function proofBytesValid(bytes: Uint8Array, type: string) {
+ if (type === "image/jpeg") return bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
+ if (type === "image/png") return [137,80,78,71,13,10,26,10].every((v,i) => bytes[i] === v);
+ if (type === "application/pdf") return [37,80,68,70,45].every((v,i) => bytes[i] === v);
+ return false;
+}
+export const depositResultMessage = (code: string) => ({ submitted: "Deposit submitted. Your wallet is credited only after approval.", already_submitted: "This deposit is already awaiting review.", confirmed: "Deposit approved and wallet credited.", rejected: "Deposit rejected with your reason.", not_eligible: "An active team and approved identity are required.", already_reviewed: "This deposit has already been reviewed.", invalid_proof: "Upload a valid receipt before continuing.", invalid_reference: "Enter a valid transaction hash for this network.", duplicate_transfer: "This transfer has already been submitted.", reason_required: "Add a review reason of at least 3 characters.", wallet_changed: "The wallet settings changed. Refresh before saving.", saved: "Receiving wallet settings saved.", invalid_amount: "Enter at least 20 USDT with up to 8 decimal places.", completed: "Deposit completed and wallet credited.", reference_required: "Add a reference of at least 3 characters.", duplicate_reference: "This reference has already been used for another deposit.", bad_amount: "Enter an amount above zero.", not_found: "That account was not found." }[code] ?? "We couldn't complete this request. Please refresh and try again.");
